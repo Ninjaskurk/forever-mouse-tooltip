@@ -29,6 +29,44 @@
 
 local ADDON_NAME, ns = ...
 
+local L = setmetatable({}, { __index = function(_, k) return k end })
+if GetLocale and (GetLocale() == "zhCN" or GetLocale() == "zhTW") then
+    L["Faction: "] = "阵营: "
+    L["Alliance"] = "联盟"
+    L["Horde"] = "部落"
+    L["Item ID: "] = "物品 ID: "
+    L["Spell ID: "] = "法术 ID: "
+    L["Positioning"] = "位置与锚点设置"
+    L["Enable"] = "启用鼠标跟随"
+    L["Anchor tooltips to the mouse cursor instead of the default corner."] = "将游戏内默认固定在右下角的鼠标提示（Tooltip）改为实时跟随鼠标光标。"
+    L["Disable in Combat"] = "战斗中恢复默认位置"
+    L["Keep Blizzard's default tooltip position while in combat."] = "进入战斗时保持暴雪默认的右下角固定位置，避免遮挡视野。"
+    L["Pause Key"] = "暂停跟随快捷键"
+    L["Hold this key to temporarily keep the tooltip at Blizzard's default position instead of following the cursor."] = "按住该修饰键时，临时将鼠标提示恢复至默认固定位置。"
+    L["None (always follow cursor)"] = "无（始终跟随鼠标）"
+    L["Tooltip Anchor"] = "提示框相对鼠标方位"
+    L["Which side of the cursor the tooltip appears on."] = "选择提示框相对于鼠标光标显示在哪个方向。"
+    L["Default (Can't be offset)"] = "系统默认跟随（不可偏移）"
+    L["Bottom Right"] = "右下方"
+    L["Bottom Left"] = "左下方"
+    L["Bottom Center"] = "正下方居中"
+    L["Horizontal Offset"] = "水平偏移 (X)"
+    L["Extra breathing room between the cursor and the tooltip. Positive moves right, negative moves left."] = "调整鼠标与提示框之间的水平间距（正数向右，负数向左）。"
+    L["Vertical Offset"] = "垂直偏移 (Y)"
+    L["Extra breathing room between the cursor and the tooltip. Positive moves up, negative moves down."] = "调整鼠标与提示框之间的垂直间距（正数向上，负数向下）。"
+    L["Tooltip Scale (%)"] = "提示框缩放比例 (%)"
+    L["Resize the tooltip. 100 = default size."] = "调整鼠标提示框整体大小（100% 为默认大小）。"
+    L["Extra Information"] = "附加信息显示"
+    L["Show NPC ID"] = "显示 NPC ID"
+    L["Add the creature/vehicle's numeric ID to unit tooltips."] = "在单位鼠标提示底部显示 NPC / 怪物的数字编号。"
+    L["Show Item ID"] = "显示物品 ID"
+    L["Add the item's numeric ID to item tooltips."] = "在物品鼠标提示底部显示物品的数字编号。"
+    L["Show Spell ID"] = "显示法术 ID"
+    L["Add the spell's numeric ID to spell tooltips."] = "在技能/法术鼠标提示底部显示法术的数字编号。"
+    L["Show Faction"] = "显示所属阵营"
+    L["Add Alliance/Horde faction to unit tooltips, when available."] = "在单位鼠标提示中附加显示联盟/部落阵营信息。"
+end
+
 local DEFAULTS = {
     -- Core positioning: uses Blizzard's native ANCHOR_CURSOR_LEFT/_RIGHT
     -- anchor types via SetOwner, which track the cursor continuously on
@@ -314,7 +352,7 @@ local function HandleUnitTooltip(tooltip, unit, guid)
     if GetSetting("showFactionName") and unit then
         local englishFaction = UnitFactionGroup(unit)
         if englishFaction then
-            tooltip:AddLine("Faction: " .. englishFaction, unpack(INFO_LINE_COLOR))
+            tooltip:AddLine(L["Faction: "] .. L[englishFaction], unpack(INFO_LINE_COLOR))
         end
     end
 
@@ -336,7 +374,7 @@ local function HandleItemTooltip(tooltip, itemId)
     UpdateTooltipPosition(tooltip)
 
     if GetSetting("showItemId") and itemId then
-        tooltip:AddLine("Item ID: " .. itemId, unpack(INFO_LINE_COLOR))
+        tooltip:AddLine(L["Item ID: "] .. itemId, unpack(INFO_LINE_COLOR))
     end
 end
 
@@ -350,7 +388,7 @@ local function HandleSpellTooltip(tooltip, spellId)
     UpdateTooltipPosition(tooltip)
 
     if GetSetting("showSpellId") and spellId then
-        tooltip:AddLine("Spell ID: " .. spellId, unpack(INFO_LINE_COLOR))
+        tooltip:AddLine(L["Spell ID: "] .. spellId, unpack(INFO_LINE_COLOR))
     end
 end
 
@@ -497,24 +535,24 @@ local function CreateOptionsPanel()
         return setting
     end
 
-    AddHeader("Positioning")
-    AddCheckbox("enabled", "Enable", "Anchor tooltips to the mouse cursor instead of the default corner.", DEFAULTS.enabled)
-    AddCheckbox("disableInCombat", "Disable in Combat", "Keep Blizzard's default tooltip position while in combat.", DEFAULTS.disableInCombat)
-    AddDropdown("pauseCursorModifier", "Pause Key", "Hold this key to temporarily keep the tooltip at Blizzard's default position instead of following the cursor.", DEFAULTS.pauseCursorModifier, {
-        { value = "NONE", text = "None (always follow cursor)" },
+    AddHeader(L["Positioning"])
+    AddCheckbox("enabled", L["Enable"], L["Anchor tooltips to the mouse cursor instead of the default corner."], DEFAULTS.enabled)
+    AddCheckbox("disableInCombat", L["Disable in Combat"], L["Keep Blizzard's default tooltip position while in combat."], DEFAULTS.disableInCombat)
+    AddDropdown("pauseCursorModifier", L["Pause Key"], L["Hold this key to temporarily keep the tooltip at Blizzard's default position instead of following the cursor."], DEFAULTS.pauseCursorModifier, {
+        { value = "NONE", text = L["None (always follow cursor)"] },
         { value = "SHIFT", text = "Shift" },
         { value = "CTRL", text = "Ctrl" },
         { value = "ALT", text = "Alt" },
     })
-    AddDropdown("cursorAnchorSide", "Tooltip Anchor", "Which side of the cursor the tooltip appears on.", DEFAULTS.cursorAnchorSide, {
-        { value = "DEFAULT", text = "Default (Can't be offset)" },
-        { value = "RIGHT", text = "Bottom Right" },
-        { value = "LEFT", text = "Bottom Left" },
-        { value = "CENTER", text = "Bottom Center" },
+    AddDropdown("cursorAnchorSide", L["Tooltip Anchor"], L["Which side of the cursor the tooltip appears on."], DEFAULTS.cursorAnchorSide, {
+        { value = "DEFAULT", text = L["Default (Can't be offset)"] },
+        { value = "RIGHT", text = L["Bottom Right"] },
+        { value = "LEFT", text = L["Bottom Left"] },
+        { value = "CENTER", text = L["Bottom Center"] },
     })
-    AddSlider("offsetX", "Horizontal Offset", "Extra breathing room between the cursor and the tooltip. Positive moves right, negative moves left.", DEFAULTS.offsetX, -50, 50, 1)
-    AddSlider("offsetY", "Vertical Offset", "Extra breathing room between the cursor and the tooltip. Positive moves up, negative moves down.", DEFAULTS.offsetY, -50, 50, 1)
-    local scaleSetting = AddSlider("tooltipScale", "Tooltip Scale (%)", "Resize the tooltip. 100 = default size.", DEFAULTS.tooltipScale, 50, 200, 5)
+    AddSlider("offsetX", L["Horizontal Offset"], L["Extra breathing room between the cursor and the tooltip. Positive moves right, negative moves left."], DEFAULTS.offsetX, -50, 50, 1)
+    AddSlider("offsetY", L["Vertical Offset"], L["Extra breathing room between the cursor and the tooltip. Positive moves up, negative moves down."], DEFAULTS.offsetY, -50, 50, 1)
+    local scaleSetting = AddSlider("tooltipScale", L["Tooltip Scale (%)"], L["Resize the tooltip. 100 = default size."], DEFAULTS.tooltipScale, 50, 200, 5)
     scaleSetting:SetValueChangedCallback(function()
         -- Apply immediately (event-driven) rather than waiting for the
         -- tooltip to be re-shown, so the slider gives instant feedback.
@@ -523,11 +561,11 @@ local function CreateOptionsPanel()
         end
     end)
 
-    AddHeader("Extra Information")
-    AddCheckbox("showNpcId", "Show NPC ID", "Add the creature/vehicle's numeric ID to unit tooltips.", DEFAULTS.showNpcId)
-    AddCheckbox("showItemId", "Show Item ID", "Add the item's numeric ID to item tooltips.", DEFAULTS.showItemId)
-    AddCheckbox("showSpellId", "Show Spell ID", "Add the spell's numeric ID to spell tooltips.", DEFAULTS.showSpellId)
-    AddCheckbox("showFactionName", "Show Faction", "Add Alliance/Horde faction to unit tooltips, when available.", DEFAULTS.showFactionName)
+    AddHeader(L["Extra Information"])
+    AddCheckbox("showNpcId", L["Show NPC ID"], L["Add the creature/vehicle's numeric ID to unit tooltips."], DEFAULTS.showNpcId)
+    AddCheckbox("showItemId", L["Show Item ID"], L["Add the item's numeric ID to item tooltips."], DEFAULTS.showItemId)
+    AddCheckbox("showSpellId", L["Show Spell ID"], L["Add the spell's numeric ID to spell tooltips."], DEFAULTS.showSpellId)
+    AddCheckbox("showFactionName", L["Show Faction"], L["Add Alliance/Horde faction to unit tooltips, when available."], DEFAULTS.showFactionName)
 end
 
 -- IMPORTANT: SavedVariables (ForeverMouseTooltipDB) are only loaded by the

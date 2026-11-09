@@ -1,6 +1,8 @@
 ## Interface: 16001
 ## Title: Forever Mouse Tooltip
+## Title-zhCN: Forever Mouse Tooltip (鼠标提示跟随)
 ## Notes: Anchors the default game tooltip to the mouse cursor instead of the lower-right corner. Built for the WoW Forever (Classic beta, 1.60.x) client.
+## Notes-zhCN: 将默认固定在右下角的鼠标提示改为跟随鼠标光标（专为 WoW Forever 客户端打造）。
 ## Author: Ninjaskurk
 ## Version: @project-version@
 ## IconTexture: Interface\AddOns\ForeverMouseTooltip\icon.png
