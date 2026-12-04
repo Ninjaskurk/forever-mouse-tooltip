@@ -312,9 +312,14 @@ local function HandleUnitTooltip(tooltip, unit, guid)
     UpdateTooltipPosition(tooltip)
 
     if GetSetting("showFactionName") and unit then
-        local englishFaction = UnitFactionGroup(unit)
-        if englishFaction then
-            tooltip:AddLine("Faction: " .. englishFaction, unpack(INFO_LINE_COLOR))
+        -- WoW Forever may expose a secret unit token in tooltip callbacks.
+        -- Skip the faction lookup for secret values and guard the API call.
+        local isSecret = type(issecretvalue) == "function" and issecretvalue(unit)
+        if not isSecret then
+            local ok, englishFaction = pcall(UnitFactionGroup, unit)
+            if ok and englishFaction then
+                tooltip:AddLine("Faction: " .. englishFaction, unpack(INFO_LINE_COLOR))
+            end
         end
     end
 
